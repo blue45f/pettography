@@ -28,7 +28,7 @@
     "db:seed": "ts-node -P tsconfig.json src/db/seed.ts"
   },
   "dependencies": {
-    "@nestjs/common": "^12.0.1",
+    "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",
     "@nestjs/platform-socket.io": "^12.6.3",
