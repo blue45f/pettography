@@ -38,7 +38,7 @@
     "@pettography/shared": "workspace:*",
     "compression": "^1.8.2",
     "drizzle-orm": "^0.45.4",
-    "helmet": "^8.3.0",
+    "helmet": "^9.0.0",
     "nestjs-pino": "^5.3.2",
     "nestjs-zod": "^5.5.0",
     "pg": "^8.23.0",
