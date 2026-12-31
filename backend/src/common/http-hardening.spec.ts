@@ -1,3 +1,6 @@
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import helmet from 'helmet'
 import { MODULE_METADATA } from '@nestjs/common/constants'
 import { APP_GUARD } from '@nestjs/core'
 import { ThrottlerGuard } from '@nestjs/throttler'
@@ -10,6 +13,45 @@ describe('HTTP hardening configuration', () => {
       contentSecurityPolicy: false,
       crossOriginEmbedderPolicy: false,
     })
+  })
+
+  it('preserves the configured Helmet headers on a real loopback HTTP response', async () => {
+    const middleware = helmet(createHelmetOptions())
+    const server = createServer((request, response) => {
+      middleware(request, response, (error) => {
+        if (error) {
+          response.statusCode = 500
+          response.end()
+          return
+        }
+        response.end(JSON.stringify(response.getHeaders()))
+      })
+    })
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    try {
+      const { port } = server.address() as AddressInfo
+      const response = await fetch(`http://127.0.0.1:${port}/`)
+      expect(response.status).toBe(200)
+      expect(await response.json()).toEqual({
+        'cross-origin-opener-policy': 'same-origin',
+        'cross-origin-resource-policy': 'same-origin',
+        'origin-agent-cluster': '?1',
+        'referrer-policy': 'no-referrer',
+        'strict-transport-security': 'max-age=31536000; includeSubDomains',
+        'x-content-type-options': 'nosniff',
+        'x-dns-prefetch-control': 'off',
+        'x-download-options': 'noopen',
+        'x-frame-options': 'SAMEORIGIN',
+        'x-permitted-cross-domain-policies': 'none',
+        'x-xss-protection': '0',
+      })
+      expect(response.headers.has('content-security-policy')).toBe(false)
+      expect(response.headers.has('cross-origin-embedder-policy')).toBe(false)
+    } finally {
+      await new Promise<void>((resolve, reject) => {
+        server.close((error) => (error ? reject(error) : resolve()))
+      })
+    }
   })
 
   it('publishes a Pettography OpenAPI document config', () => {
