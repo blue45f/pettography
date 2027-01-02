@@ -15,7 +15,8 @@
  *
  * SAFETY: run ONLY against a local DB by passing DATABASE_URL inline, e.g.
  *   DATABASE_URL=postgresql://qa:qa@localhost:5433/pettography pnpm run db:seed
- * The script refuses to run against a *.neon.tech host as a guard rail.
+ * Run from the host using its mapped local Docker port if needed. Production mode,
+ * remote hosts and connection host overrides are rejected before creating a pool.
  *
  * Idempotent: account IDs / rule IDs are derived deterministically from their
  * natural key (email / phrase), and audit logs / sessions are rebuilt from
@@ -24,6 +25,8 @@
 import { randomBytes, scryptSync, createHash } from 'node:crypto'
 
 import { Pool } from 'pg'
+
+import { assertLocalSeedTarget } from './local-seed-target'
 
 import type {
   Account,
@@ -268,12 +271,7 @@ async function main(): Promise<void> {
         '  DATABASE_URL=postgresql://qa:qa@localhost:5433/pettography pnpm run db:seed'
     )
   }
-  if (/\.neon\.tech/i.test(url)) {
-    throw new Error(
-      'Refusing to seed: DATABASE_URL points at a *.neon.tech host (production). ' +
-        'Use a LOCAL database URL.'
-    )
-  }
+  assertLocalSeedTarget(url, process.env.NODE_ENV)
 
   const pool = new Pool({ connectionString: url, max: 3 })
   try {
