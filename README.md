@@ -84,7 +84,7 @@ pettography/
 ### Frontend
 
 - React 19 + Vite + TypeScript strict + pnpm + React Compiler preset
-- TanStack Query 5 + Zustand 5(persist) + React Router 7 Data Router
+- TanStack Query 5 + Zustand 5(persist) + React Router 8 Data Router
 - Zod + react-hook-form + ky
 - i18next ko/en/ja + Pretendard fluid typography (clamp)
 - CSS Modules + container queries + safe-area-inset + dvh
